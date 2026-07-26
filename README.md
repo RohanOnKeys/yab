@@ -1,341 +1,201 @@
 # YAB
 
+[![CI](https://github.com/RohanOnKeys/yab/actions/workflows/ci.yml/badge.svg)](https://github.com/RohanOnKeys/yab/actions/workflows/ci.yml)
+[![License:
+MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![GitHub
+stars](https://img.shields.io/github/stars/RohanOnKeys/yab?style=social)](https://github.com/RohanOnKeys/yab)
+[![GitHub
+forks](https://img.shields.io/github/forks/RohanOnKeys/yab?style=social)](https://github.com/RohanOnKeys/yab)
+
 Yet Another Boilerplate
 
-YAB is a Python library that removes repetitive PyTorch boilerplate without taking away control.
+YAB is a Python library that removes repetitive PyTorch boilerplate
+without taking away control.
 
-It provides two ways to build projects:
+It provides two primary workflows:
 
-- `yab.use()` returns a ready-to-use object in memory.
-- `yab.write()` injects clean, editable PyTorch code directly into your Python file or Jupyter notebook.
+-   `yab.use()` renders a template in memory and returns a handle to the
+    generated implementation.
+-   `yab.write()` injects clean, editable PyTorch code directly into
+    your Python script or Jupyter notebook.
 
-Unlike frameworks that hide everything behind custom APIs, YAB generates real code that belongs to you.
+Unlike frameworks that hide everything behind custom APIs, YAB generates
+real code that belongs to you.
 
----
+------------------------------------------------------------------------
 
 # Features
 
-- Zero-boilerplate PyTorch workflows
-- Editable generated source code
-- Three abstraction levels
-- Python API and CLI
-- AST-based code injection
-- Jupyter notebook support
-- Automatic formatting with Black and Ruff
-- Versioned templates
-- Extensible template registry
+-   Zero-boilerplate PyTorch workflows
+-   Editable generated source code
+-   Three abstraction levels
+-   Python API and CLI
+-   AST-based code injection
+-   Jupyter notebook support
+-   Lazy dataset loading
+-   Built-in fallback datasets
+-   Automatic formatting with Black and Ruff
+-   Versioned templates
+-   Extensible template registry
+-   Idempotent code generation
 
----
+------------------------------------------------------------------------
 
 # Installation
 
-```bash
+``` bash
 pip install yab
 ```
 
----
+------------------------------------------------------------------------
 
 # Quick Start
 
-## Return an object
+## Return a template handle
 
-```python
+``` python
 import yab
 
-model = yab.use(
-    "classifier",
+handle = yab.use(
+    "tabular_classifier",
     type="full",
-    num_classes=10,
+    input_features=4,
+    num_classes=3,
 )
+
+trainer = handle.get_trainer()
+trainer.fit()
 ```
 
 Nothing is written to disk.
 
----
+------------------------------------------------------------------------
 
 ## Generate boilerplate
 
-```python
+``` python
 import yab
 
 yab.write(
-    "classifier",
-    num_classes=10,
+    "tabular_classifier",
+    type="full",
+    input_features=4,
+    num_classes=3,
 )
 ```
 
-YAB inserts formatted PyTorch code at the top of the current file.
+Repeated calls update the previously generated YAB block instead of
+creating duplicates.
 
----
+------------------------------------------------------------------------
+
+# Lazy Dataset Loading
+
+Generated templates do not construct datasets during import.
+
+`yab.use()` renders the template, `handle.get_trainer()` constructs the
+trainer, and `trainer.fit()` loads either your own dataset via
+`data_path` or a built-in fallback dataset.
+
+Supported built-in datasets include:
+
+-   Iris
+-   Wine
+-   MNIST
+-   CIFAR-10
+-   AG News
+-   IMDB
+
+------------------------------------------------------------------------
 
 # Abstraction Levels
 
 ## Full
 
-Returns a single object exposing training, prediction, checkpointing, and inference.
+Returns a TemplateHandle exposing `get_trainer()`.
 
-Ideal for rapid prototyping.
-
-```python
-classifier = yab.use("classifier", type="full")
+``` python
+handle = yab.use("tabular_classifier", type="full")
+trainer = handle.get_trainer()
+trainer.fit()
 ```
-
----
 
 ## Partial
 
-Returns major components while hiding repetitive training code.
+Returns `(model, handle)`.
 
-Useful when replacing optimizers, datasets, schedulers, or models.
-
-```python
-model, trainer = yab.use(
-    "classifier",
-    type="partial",
-)
+``` python
+model, handle = yab.use("tabular_classifier", type="partial")
+trainer = handle.get_trainer()
+trainer.fit()
 ```
-
----
 
 ## Raw
 
 Returns only the generated model.
 
-Everything else is left entirely under your control.
-
-```python
-model = yab.use(
-    "classifier",
-    type="raw",
-)
+``` python
+model = yab.use("tabular_classifier", type="raw")
 ```
 
----
+------------------------------------------------------------------------
 
 # CLI
 
-```bash
-yab use classifier
-
-yab write classifier
-
+``` bash
 yab list
-
 yab types
-
-yab init classifier
-
-yab update
-
+yab use tabular_classifier --type full
+yab write tabular_classifier --type partial
 yab version
 ```
 
----
-
-# Project Layout
-
-```
-yab/
-│
-├── pyproject.toml
-├── README.md
-├── .gitignore
-├── .env
-├── .env.example
-│
-├── yab/
-│   ├── __init__.py
-│   │
-│   ├── cli/
-│   │
-│   ├── core/
-│   │   ├── caller_resolver/
-│   │   ├── template_registry/
-│   │   ├── renderer/
-│   │   ├── abstraction/
-│   │   │   ├── full/
-│   │   │   ├── partial/
-│   │   │   └── raw/
-│   │   ├── injector/
-│   │   │   ├── script_writer/
-│   │   │   └── notebook_writer/
-│   │   └── formatter/
-│   │
-│   └── templates/
-│       ├── classifier/
-│       ├── autoencoder/
-│       ├── gan/
-│       └── transformer_finetune/
-│
-├── tests/
-├── docs/
-└── .github/
-```
-
----
-
-# Architecture
-
-YAB is organized into small, independent components.
-
-## Caller Resolver
-
-Determines where YAB was called from.
-
-- Python scripts
-- VS Code
-- Jupyter notebooks
-
-Responsible for locating the target file or notebook before any generation begins.
-
----
-
-## Template Registry
-
-Stores every available boilerplate template together with:
-
-- parameter schema
-- supported abstraction levels
-- template versions
-
-New templates can be added without changing the rendering pipeline.
-
----
-
-## Renderer
-
-Uses Jinja2 to transform templates into complete PyTorch source code.
-
-Handles parameter substitution and validation before generation.
-
----
-
-## Abstraction
-
-Wraps generated templates into three levels:
-
-- Full
-- Partial
-- Raw
-
-Each exposes a different amount of implementation detail while using the same underlying template.
-
----
-
-## Injector
-
-Safely inserts generated code into existing projects.
-
-Python scripts are modified through AST analysis.
-
-Jupyter notebooks are updated through their notebook model.
-
-Repeated writes update previous YAB blocks instead of creating duplicates.
-
----
-
-## Formatter
-
-Automatically formats generated code using:
-
-- Black
-- Ruff
-
-Generated code is always clean and readable.
-
----
+------------------------------------------------------------------------
 
 # Templates
 
-Current planned templates include:
+Implemented
 
-- Classifier
-- Autoencoder
-- GAN
-- Transformer Fine-Tuning
+-   Tabular Classifier
+-   Image Classifier
+-   Text Classifier
 
-The architecture is intentionally template-driven so additional domains can be added later without modifying the core engine.
+Planned
 
----
+-   Autoencoder
+-   GAN
+-   Transformer Fine-Tuning
+
+------------------------------------------------------------------------
 
 # Testing
 
-Testing covers much more than syntax.
+Coverage includes:
 
-- Template rendering
-- AST injection
-- Notebook injection
-- Duplicate detection
-- Formatting
-- Generated code execution
-- End-to-end training on toy datasets
-- CLI behavior
+-   Template rendering
+-   AST injection
+-   Notebook injection
+-   Duplicate detection
+-   Formatting
+-   End-to-end model training
+-   CLI behavior
+-   Built-in fallback datasets
 
----
+------------------------------------------------------------------------
 
 # Continuous Integration
 
 Every push runs:
 
-- Ruff
-- Black
-- Pytest
+-   Ruff
+-   Black
+-   Pytest
 
-Tagged releases publish automatically to PyPI.
+Tagged releases can be published to PyPI.
 
----
-
-# Roadmap
-
-## Week 1
-
-Build the core pipeline around a single classifier template.
-
-- Caller Resolver
-- Template Registry
-- Renderer
-- Script injection
-- Full abstraction
-
----
-
-## Week 2
-
-Expand functionality.
-
-- Notebook support
-- Partial abstraction
-- Raw abstraction
-- Automatic formatting
-- CLI
-- Autoencoder template
-
----
-
-## Week 3
-
-Scale the template library.
-
-- GAN
-- Transformer Fine-Tuning
-- Template versioning
-- Parser hardening
-- Full test suite
-
----
-
-## Week 4
-
-Prepare the public release.
-
-- Documentation
-- Examples
-- Landing page
-- CI publishing
-- PyPI release
-- Version 1.0
-
----
+------------------------------------------------------------------------
 
 # Philosophy
 
@@ -343,9 +203,10 @@ Most libraries replace boilerplate with another abstraction.
 
 YAB replaces boilerplate with your own code.
 
-You keep complete ownership of what is generated while avoiding hours of repetitive setup.
+You keep complete ownership of what is generated while avoiding hours of
+repetitive setup.
 
----
+------------------------------------------------------------------------
 
 # License
 
