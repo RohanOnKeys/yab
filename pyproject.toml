@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "yab"
+name = "yab_ml"
 version = "0.1.0"
 description = "Yet Another Boilerplate — generate and inject PyTorch training code from templates."
 readme = "README.md"
@@ -12,7 +12,7 @@ license = { text = "MIT" }
 
 authors = [
     { name = "Rohan Pattanayak", email = "rohan@example.com" },
-    { name = "Soumya <Last Name>", email = "soumya@example.com" }
+    { name = "Soumya Panda", email = "soumya@example.com" }
 ]
 
 keywords = ["pytorch", "boilerplate", "code-generation", "machine-learning", "training"]
