@@ -9,9 +9,12 @@ description = "Yet Another Boilerplate — generate and inject PyTorch training 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+
 authors = [
-    { name = "Rohan" }
+    { name = "Rohan Pattanayak", email = "rohan@example.com" },
+    { name = "Soumya <Last Name>", email = "soumya@example.com" }
 ]
+
 keywords = ["pytorch", "boilerplate", "code-generation", "machine-learning", "training"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -87,3 +90,6 @@ select = ["E", "F", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.scripts]
+yab = "yab.cli:main"
