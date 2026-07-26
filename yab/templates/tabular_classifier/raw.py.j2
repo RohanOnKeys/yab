@@ -91,7 +91,7 @@ def load_builtin_dataset():
         print(
             "No data_path given and no built-in dataset matches "
             f"INPUT_FEATURES={INPUT_FEATURES}, NUM_CLASSES={NUM_CLASSES}. "
-            "Falling back to synthetic random data for a smoke test — "
+            "Falling back to synthetic random data for a smoke test - "
             "pass a data_path to train on real data."
         )
         rng = np.random.default_rng(SEED)
